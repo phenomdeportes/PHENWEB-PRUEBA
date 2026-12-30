@@ -4,7 +4,6 @@
 
 let cart = [];
 let selectedShippingMethod = 'retiro'; // 'retiro' (Gratis) o 'domicilio' ($180 UYU)
-let pendingVariantProductId = null; // Guardamos sólo el ID del producto para evitar corrupción de objetos
 
 // --- ABRIR Y CERRAR CARRITO ---
 function toggleCartDrawer(forceOpen) {
@@ -43,43 +42,23 @@ function updateCartBadge() {
     badge.style.display = totalCount > 0 ? 'flex' : 'none';
 }
 
-// --- AGREGAR PRODUCTO AL CARRITO ---
-function handleAddToCartClick(productId) {
+// --- AGREGAR PRODUCTO AL CARRITO (ESTRICTO POR ID) ---
+window.handleAddToCartClick = function(productId) {
     let product = typeof productsData !== 'undefined' ? productsData.find(p => p.id === productId) : null;
-    
-    if (!product) {
-        const cardElement = document.getElementById(productId) || document.querySelector('.product-card');
-        product = {
-            id: productId || 'prod-emergency',
-            title: cardElement ? cardElement.querySelector('.card-title-text')?.innerText || 'Guante PHENOM Pro' : 'Guante PHENOM Pro',
-            price: cardElement ? cardElement.querySelector('.offer-price')?.innerText || '$2.250 UYU' : '$2.250 UYU',
-            variants: ['12oz', '14oz', '16oz'],
-            media: []
-        };
-    }
+    if (!product) return; 
 
-    if (product.variants && product.variants.length > 1) {
+    if (product.variants && product.variants.length > 0) {
         openVariantModal(product);
     } else {
-        const variant = (product.variants && product.variants.length === 1) ? product.variants[0] : 'Única';
-        addToCartDirect(product.id, variant);
+        addToCartDirect(product.id, 'Única');
     }
-}
+};
 
 function addToCartDirect(productId, variant) {
     let product = typeof productsData !== 'undefined' ? productsData.find(p => p.id === productId) : null;
+    if (!product) return; 
 
-    if (!product) {
-        const cardElement = document.querySelector('.product-card');
-        product = {
-            id: productId || 'prod-emergency-' + Date.now(),
-            title: cardElement ? cardElement.querySelector('.card-title-text')?.innerText || 'Guante PHENOM Pro' : 'Guante PHENOM Pro',
-            price: cardElement ? cardElement.querySelector('.offer-price')?.innerText || '$2.250 UYU' : '$2.250 UYU',
-            media: []
-        };
-    }
-
-    const priceToParse = product.price || product.priceStr || '$2.250 UYU';
+    const priceToParse = product.price || product.priceStr || '$0';
     const numericPrice = parsePriceToNumber(priceToParse);
     const itemVariant = variant || 'Única';
     
@@ -89,10 +68,10 @@ function addToCartDirect(productId, variant) {
         cart[existingIndex].quantity += 1;
     } else {
         cart.push({
-            id: product.id || 'prod-id-unknown',
-            title: product.title || 'Guante PHENOM Pro',
-            variant: itemVariant,
-            priceStr: priceToParse,
+            id: product.id,
+            title: product.title, 
+            variant: itemVariant, 
+            priceStr: priceToParse, 
             priceNum: numericPrice,
             image: (product.media && product.media[0]) ? product.media[0] : '',
             quantity: 1
@@ -105,9 +84,8 @@ function addToCartDirect(productId, variant) {
     toggleCartDrawer(true);
 }
 
-// --- MODAL DE SELECCIÓN DE VARIANTE ---
+// --- MODAL DE SELECCIÓN DE VARIANTE (CORREGIDO SECUENCIALMENTE) ---
 function openVariantModal(product) {
-    pendingVariantProductId = product.id;
     const modal = document.getElementById('variant-modal-overlay');
     const container = document.getElementById('variant-modal-options');
     const title = document.getElementById('variant-modal-prod-title');
@@ -122,8 +100,9 @@ function openVariantModal(product) {
         btn.className = 'variant-btn-select';
         btn.innerText = variant;
         btn.onclick = () => {
+            // Ejecución estricta: Primero añade con el ID seguro y luego cierra el modal
+            addToCartDirect(product.id, variant);
             closeVariantModal();
-            addToCartDirect(pendingVariantProductId, variant);
         };
         container.appendChild(btn);
     });
@@ -134,7 +113,6 @@ function openVariantModal(product) {
 function closeVariantModal() {
     const modal = document.getElementById('variant-modal-overlay');
     if (modal) modal.classList.remove('active');
-    pendingVariantProductId = null;
 }
 
 // --- MODIFICAR CANTIDAD O ELIMINAR ---
