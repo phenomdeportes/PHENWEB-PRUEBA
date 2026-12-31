@@ -2,8 +2,6 @@
    PHENOM STORE - LÓGICA DEL PANEL CONTROL OMEGA Y ADMINISTRACIÓN (admin.js)
    ========================================================================== */
 
-let clickCount = 0;
-let clickTimer;
 let screenSettings = {};
 let productsData = [
     {
@@ -80,30 +78,40 @@ function toggleAdminMode(forceState) {
     }
 }
 
+// --- ACCESO A CONTROL OMEGA (ATAJO + CLAVE) ---
+const OMEGA_ACCESS_KEY = 'Phenom2026!'; // Cambiá esta clave por la que prefieras
+
 function initLogoUnlockTrigger() {
     const logoTrigger = document.getElementById('logo-trigger');
-    if (!logoTrigger) return;
+    if (logoTrigger) {
+        logoTrigger.addEventListener('click', (e) => {
+            if (document.body.classList.contains('admin-mode')) {
+                e.preventDefault();
+                e.stopPropagation();
+                return;
+            }
+            if (typeof showHomePage === 'function') {
+                showHomePage();
+            }
+        });
+    }
 
-    logoTrigger.addEventListener('click', (e) => {
+    document.addEventListener('keydown', (e) => {
+        const isShortcut = (e.ctrlKey || e.altKey) && e.shiftKey && e.key.toLowerCase() === 'o';
+        if (!isShortcut) return;
+
+        e.preventDefault();
+
         if (document.body.classList.contains('admin-mode')) {
-            e.preventDefault();
-            e.stopPropagation();
+            toggleAdminMode(false);
             return;
         }
 
-        clickCount++;
-        clearTimeout(clickTimer);
-
-        if (clickCount === 5) {
+        const enteredKey = prompt('Acceso Control Omega - Ingresá la clave:');
+        if (enteredKey === OMEGA_ACCESS_KEY) {
             toggleAdminMode(true);
-            clickCount = 0;
-        } else {
-            clickTimer = setTimeout(() => {
-                if (clickCount < 5 && typeof showHomePage === 'function') {
-                    showHomePage();
-                }
-                clickCount = 0;
-            }, 2000);
+        } else if (enteredKey !== null) {
+            alert('Clave incorrecta.');
         }
     });
 }
@@ -129,11 +137,11 @@ function renderCatalogGrid(categoryFilter) {
         let variantsHtml = (p.variants || []).map(v => `<span class="badge-item">${v}</span>`).join('');
         let regPriceHtml = p.regularPrice ? `<span class="regular-price">${p.regularPrice}</span>` : '';
         let mpBtnHtml = p.mpLink ? `<a href="${p.mpLink}" target="_blank" class="btn-mp">💳 Pagar</a>` : '';
-        
+
         window.activeImageIndices = window.activeImageIndices || {};
         if (window.activeImageIndices[p.id] === undefined) window.activeImageIndices[p.id] = 0;
         let currentImgIdx = window.activeImageIndices[p.id];
-        
+
         let hasMedia = p.media && p.media.length > 0;
         let imgSrc = hasMedia ? p.media[currentImgIdx] : '';
         let totalImgs = hasMedia ? p.media.length : 0;
@@ -143,8 +151,8 @@ function renderCatalogGrid(categoryFilter) {
             <button class="card-arrow card-arrow-right" onclick="changeCardImage('${p.id}', 1, ${totalImgs}, event)">❯</button>
         ` : '';
 
-        let mediaContent = imgSrc ? 
-            `<img id="img-prod-${p.id}" src="${imgSrc}" alt="${p.title}" style="width:100%; height:100%; object-fit:contain;">${arrowsHtml}` : 
+        let mediaContent = imgSrc ?
+            `<img id="img-prod-${p.id}" src="${imgSrc}" alt="${p.title}" style="width:100%; height:100%; object-fit:contain;">${arrowsHtml}` :
             `<div style="color:#a1a1aa; font-weight:800; font-size:12px; height:100%; display:flex; align-items:center; justify-content:center;">PHENOM</div>`;
 
         card.innerHTML = `
@@ -876,3 +884,6 @@ window.onload = async () => {
     loadScreenBgSettings();
     renderCarouselFront();
 };
+```[cite: 20]
+
+Recordá cambiar `OMEGA_ACCESS_KEY` antes de subirlo a GitHub y guardarlo como `admin.js` en la raíz del repositorio[cite: 14, 20].
