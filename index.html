@@ -9,6 +9,10 @@
     <!-- Hojas de Estilos Separadas -->
     <link rel="stylesheet" href="styles.css">
     <style>
+        html, body {
+            opacity: 1 !important;
+            visibility: visible !important;
+        }
         /* --- CORRECCIÓN IMAGEN PRODUCTO (SIN BORDES NEGROS) --- */
         .product-card .card-img-wrapper {
             background: #f8f9fa; height: 220px; border-radius: 6px;
@@ -28,7 +32,7 @@
         }
         .btn-add-cart:hover { background: #222; }
 
-        /* --- MODAL OVERLAY (NECESARIO PARA QUE SE VEA EL LOGIN) --- */
+        /* --- MODAL OVERLAY --- */
         .simple-modal-overlay {
             display: none;
             position: fixed;
@@ -73,7 +77,6 @@
             align-items: center;
             justify-content: center;
             overflow: hidden;
-            position: relative;
         }
         .qv-media-box img {
             max-width: 92%;
@@ -219,3 +222,209 @@
         .btn-google-login {
             width: 100%; padding: 12px; border: none; border-radius: 6px;
             background: #ca8a04; color: #000; font-weight: 800; cursor: pointer;
+            margin-top: 12px;
+        }
+        .btn-google-login:hover { background: #eab308; }
+        .btn-google-logout {
+            width: 100%; padding: 10px; border: 1px solid #ef4444; border-radius: 6px;
+            background: transparent; color: #fca5a5; font-weight: 700; cursor: pointer;
+            margin-top: 10px;
+        }
+
+        /* --- SOLO CONTROL OMEGA VISIBLE CUANDO ESTÁ ABIERTO --- */
+        body.admin-mode.panel-active #top-bar-wrapper,
+        body.admin-mode.panel-active #main-header,
+        body.admin-mode.panel-active #view-home,
+        body.admin-mode.panel-active #view-catalog,
+        body.admin-mode.panel-active .newsletter-bar,
+        body.admin-mode.panel-active .footer,
+        body.admin-mode.panel-active .wp-float,
+        body.admin-mode.panel-active #cart-drawer-overlay,
+        body.admin-mode.panel-active #cart-drawer {
+            display: none !important;
+        }
+
+        /* --- VISIBILIDAD Y DISEÑO LIMPIO PANEL CONTROL OMEGA --- */
+        #admin-panel {
+            display: none;
+            background: #0f172a !important;
+            color: #f8fafc !important;
+            opacity: 1 !important;
+            visibility: visible !important;
+        }
+        #admin-panel.active {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 12px !important;
+            padding: 16px !important;
+            box-sizing: border-box !important;
+            font-size: 12px !important;
+            position: fixed !important;
+            top: 0 !important;
+            right: 0 !important;
+            width: 100vw !important;
+            max-width: 460px !important;
+            height: 100vh !important;
+            z-index: 30000 !important;
+            overflow-y: auto !important;
+            box-shadow: -8px 0 28px rgba(0, 0, 0, 0.55) !important;
+            pointer-events: auto !important;
+        }
+        #admin-panel .admin-header {
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            padding-bottom: 10px !important;
+            border-bottom: 1px solid #334155 !important;
+            font-size: 15px !important;
+            font-weight: 800 !important;
+        }
+        #admin-panel .btn-close {
+            background: #ef4444 !important;
+            color: #fff !important;
+            border: none !important;
+            border-radius: 5px !important;
+            padding: 4px 10px !important;
+            font-weight: 800 !important;
+            cursor: pointer !important;
+        }
+        #admin-panel .section-box {
+            background: #1e293b !important;
+            border: 1px solid #334155 !important;
+            border-radius: 8px !important;
+            padding: 10px !important;
+        }
+        #admin-panel .section-title {
+            color: #facc15 !important;
+            font-weight: 800 !important;
+            margin-bottom: 8px !important;
+            font-size: 11px !important;
+            letter-spacing: 0.5px !important;
+        }
+        #admin-panel .admin-group,
+        #admin-panel .simple-group {
+            margin-bottom: 8px !important;
+        }
+        #admin-panel .two-cols {
+            display: grid !important;
+            grid-template-columns: 1fr 1fr !important;
+            gap: 8px !important;
+        }
+        #admin-panel input[type="text"],
+        #admin-panel input[type="number"],
+        #admin-panel select {
+            width: 100% !important;
+            box-sizing: border-box !important;
+            padding: 6px 8px !important;
+            margin-top: 4px !important;
+            background: #0f172a !important;
+            color: #f8fafc !important;
+            border: 1px solid #475569 !important;
+            border-radius: 5px !important;
+        }
+        #admin-panel input[type="color"] {
+            width: 100% !important;
+            height: 30px !important;
+            margin-top: 4px !important;
+            border: 1px solid #475569 !important;
+            border-radius: 5px !important;
+            background: #0f172a !important;
+            padding: 2px !important;
+        }
+        #admin-panel .checkboxes-box label {
+            display: flex !important;
+            align-items: center !important;
+            gap: 6px !important;
+            color: #e2e8f0 !important;
+            padding: 3px 0 !important;
+        }
+        #admin-panel .header-tab-item {
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            background: #0f172a !important;
+            border: 1px solid #334155 !important;
+            border-radius: 5px !important;
+            padding: 6px 8px !important;
+            margin-bottom: 6px !important;
+            cursor: pointer !important;
+        }
+        #admin-panel .btn-save {
+            width: 100% !important;
+            padding: 12px !important;
+            background: #ca8a04 !important;
+            color: #000 !important;
+            font-weight: 800 !important;
+            border: none !important;
+            border-radius: 6px !important;
+            cursor: pointer !important;
+        }
+    </style>
+    <script>
+        window.addEventListener("DOMContentLoaded", function () {
+            document.body.classList.remove("admin-mode", "panel-active");
+            const panel = document.getElementById("admin-panel");
+            if (panel) panel.classList.remove("active");
+        });
+    </script>
+    <!-- SDK de Firebase (Firestore + Auth) -->
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+      import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+      import {
+        getAuth,
+        GoogleAuthProvider,
+        signInWithPopup,
+        signOut,
+        onAuthStateChanged
+      } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyAKkxCG40b98933qH3LVSoLoXnXzX588lE",
+        authDomain: "phenom-store.firebaseapp.com",
+        projectId: "phenom-store",
+        storageBucket: "phenom-store.firebasestorage.app",
+        messagingSenderId: "85501083109",
+        appId: "1:85501083109:web:b600ee8d110eeac6a0830c",
+        measurementId: "G-DXBGJSSVNC"
+      };
+
+      const app = initializeApp(firebaseConfig);
+      window.db = getFirestore(app);
+      // Cambiá "configuracion_prueba" por "configuracion_global" cuando pases a producción (PHENOM-WEB-)
+      window.firebaseDocRef = doc(window.db, "tienda", "configuracion_prueba");
+      window.setDoc = setDoc;
+      window.getDoc = getDoc;
+
+      const auth = getAuth(app);
+      const googleProvider = new GoogleAuthProvider();
+      window.firebaseAuth = auth;
+      window.ADMIN_EMAIL = "itomasi85@gmail.com";
+
+      window.loginWithGoogleAdmin = async function () {
+        const result = await signInWithPopup(auth, googleProvider);
+        return result.user;
+      };
+
+      window.logoutAdmin = async function () {
+        await signOut(auth);
+      };
+
+      onAuthStateChanged(auth, (user) => {
+        window.currentFirebaseUser = user || null;
+        if (typeof window.onAdminAuthChange === "function") {
+          window.onAdminAuthChange(window.currentFirebaseUser);
+        }
+      });
+    </script>
+</head>
+<body>
+
+    <!-- BARRA SUPERIOR -->
+    <div class="top-bar-container" id="top-bar-wrapper">
+        <div class="top-bar" id="fub-bar">¡BIENVENIDOS A LA TIENDA OFICIAL DE PHENOM!</div>
+    </div>
+
+    <!-- HEADER / MENÚ DE NAVEGACIÓN -->
+    <header class="header" id="main-header">
+        <div class="
