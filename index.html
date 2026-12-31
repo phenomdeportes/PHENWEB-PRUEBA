@@ -58,7 +58,7 @@
             background: transparent; color: #fca5a5; font-weight: 700; cursor: pointer;
             margin-top: 10px;
         }
-        /* --- VISIBILIDAD FORZADA PANEL CONTROL OMEGA --- */
+        /* --- VISIBILIDAD Y DISEÑO LIMPIO PANEL CONTROL OMEGA --- */
         #admin-panel {
             display: none;
             background: #0f172a !important;
@@ -67,7 +67,12 @@
             visibility: visible !important;
         }
         #admin-panel.active {
-            display: block !important;
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 12px !important;
+            padding: 14px !important;
+            box-sizing: border-box !important;
+            font-size: 12px !important;
             position: fixed !important;
             top: 0 !important;
             right: 0 !important;
@@ -77,6 +82,86 @@
             z-index: 30000 !important;
             overflow-y: auto !important;
             box-shadow: -8px 0 28px rgba(0, 0, 0, 0.45) !important;
+        }
+        #admin-panel .admin-header {
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            padding-bottom: 10px !important;
+            border-bottom: 1px solid #334155 !important;
+            font-size: 15px !important;
+            font-weight: 800 !important;
+        }
+        #admin-panel .section-box {
+            background: #1e293b !important;
+            border: 1px solid #334155 !important;
+            border-radius: 8px !important;
+            padding: 10px !important;
+        }
+        #admin-panel .section-title {
+            color: #facc15 !important;
+            font-weight: 800 !important;
+            margin-bottom: 8px !important;
+            font-size: 11px !important;
+            letter-spacing: 0.5px !important;
+        }
+        #admin-panel .admin-group,
+        #admin-panel .simple-group {
+            margin-bottom: 8px !important;
+        }
+        #admin-panel .two-cols {
+            display: grid !important;
+            grid-template-columns: 1fr 1fr !important;
+            gap: 8px !important;
+        }
+        #admin-panel input[type="text"],
+        #admin-panel input[type="number"],
+        #admin-panel select {
+            width: 100% !important;
+            box-sizing: border-box !important;
+            padding: 6px 8px !important;
+            margin-top: 4px !important;
+            background: #0f172a !important;
+            color: #f8fafc !important;
+            border: 1px solid #475569 !important;
+            border-radius: 5px !important;
+        }
+        #admin-panel input[type="color"] {
+            width: 100% !important;
+            height: 30px !important;
+            margin-top: 4px !important;
+            border: 1px solid #475569 !important;
+            border-radius: 5px !important;
+            background: #0f172a !important;
+            padding: 2px !important;
+        }
+        #admin-panel .checkboxes-box label {
+            display: flex !important;
+            align-items: center !important;
+            gap: 6px !important;
+            color: #e2e8f0 !important;
+            padding: 3px 0 !important;
+        }
+        #admin-panel .header-tab-item {
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            background: #0f172a !important;
+            border: 1px solid #334155 !important;
+            border-radius: 5px !important;
+            padding: 6px 8px !important;
+            margin-bottom: 6px !important;
+            cursor: pointer !important;
+        }
+        #admin-panel .btn-save {
+            width: 100% !important;
+            padding: 12px !important;
+            background: #ca8a04 !important;
+            color: #000 !important;
+            font-weight: 800 !important;
+            border: none !important;
+            border-radius: 6px !important;
+            cursor: pointer !important;
         }
     </style>
     <!-- SDK de Firebase (Firestore + Auth) -->
@@ -103,7 +188,7 @@
 
       const app = initializeApp(firebaseConfig);
       window.db = getFirestore(app);
-      // Cambiá a "configuracion_global" cuando quieras compartir con producción
+      // Cambiá "configuracion_prueba" por "configuracion_global" cuando pases a producción (PHENOM-WEB-)
       window.firebaseDocRef = doc(window.db, "tienda", "configuracion_prueba");
       window.setDoc = setDoc;
       window.getDoc = getDoc;
