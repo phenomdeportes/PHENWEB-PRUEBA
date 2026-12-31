@@ -30,88 +30,6 @@ let productsData = [
 let featuredProducts = ['prod-1', 'prod-2'];
 let logoTextFormat = { bold: false, italic: false, underline: false };
 
-// --- AUTH GOOGLE ADMIN ---
-function isAuthorizedAdmin() {
-    const user = window.currentFirebaseUser;
-    if (!user || !user.email) return false;
-    const allowed = (window.ADMIN_EMAIL || 'itomasi85@gmail.com').toLowerCase();
-    return user.email.toLowerCase() === allowed;
-}
-
-function openAuthModal() {
-    updateAuthModalUI();
-    const modal = document.getElementById('admin-auth-modal');
-    if (modal) modal.classList.add('active');
-}
-
-function closeAuthModal() {
-    const modal = document.getElementById('admin-auth-modal');
-    if (modal) modal.classList.remove('active');
-}
-
-function updateAuthModalUI() {
-    const statusEl = document.getElementById('auth-status-text');
-    const signInBtn = document.getElementById('btn-google-signin');
-    const signOutBtn = document.getElementById('btn-google-signout');
-    const iconEl = document.getElementById('admin-auth-icon');
-
-    const user = window.currentFirebaseUser;
-    if (user && isAuthorizedAdmin()) {
-        if (statusEl) statusEl.innerText = `Admin conectado: ${user.email}`;
-        if (signInBtn) signInBtn.style.display = 'none';
-        if (signOutBtn) signOutBtn.style.display = 'block';
-        if (iconEl) iconEl.title = `Admin: ${user.email}`;
-    } else if (user) {
-        if (statusEl) statusEl.innerText = `Cuenta sin permisos (${user.email})`;
-        if (signInBtn) signInBtn.style.display = 'block';
-        if (signOutBtn) signOutBtn.style.display = 'block';
-        if (iconEl) iconEl.title = 'Sin permisos de admin';
-    } else {
-        if (statusEl) statusEl.innerText = 'Sesión cerrada. Iniciá con tu Google de admin.';
-        if (signInBtn) signInBtn.style.display = 'block';
-        if (signOutBtn) signOutBtn.style.display = 'none';
-        if (iconEl) iconEl.title = 'Acceso Admin / Mi Cuenta';
-    }
-}
-
-window.handleGoogleAdminSignIn = async function () {
-    try {
-        if (typeof window.loginWithGoogleAdmin !== 'function') {
-            alert('Firebase Auth no está inicializado.');
-            return;
-        }
-        const user = await window.loginWithGoogleAdmin();
-        if (!isAuthorizedAdmin()) {
-            alert(`La cuenta ${user.email} no está autorizada para Control Omega.`);
-            return;
-        }
-        closeAuthModal();
-        toggleAdminMode(true);
-    } catch (err) {
-        console.error('Error login Google:', err);
-        alert(`No se pudo iniciar sesión con Google (${err?.code || 'sin código'}).`);
-    }
-};
-
-window.handleGoogleAdminSignOut = async function () {
-    try {
-        if (typeof window.logoutAdmin === 'function') {
-            await window.logoutAdmin();
-        }
-        toggleAdminMode(false);
-        updateAuthModalUI();
-    } catch (err) {
-        console.error('Error cerrar sesión:', err);
-    }
-};
-
-window.onAdminAuthChange = function (user) {
-    updateAuthModalUI();
-    if (!user || !isAuthorizedAdmin()) {
-        toggleAdminMode(false);
-    }
-};
-
 // --- COMPRESIÓN DE IMÁGENES MEDIANTE CANVAS ---
 function compressImage(file, maxWidth, maxHeight, quality, callback) {
     const reader = new FileReader();
@@ -150,17 +68,12 @@ function toggleAdminMode(forceState) {
     if (!adminPanel) return;
 
     if (forceState) {
-        if (!isAuthorizedAdmin()) {
-            openAuthModal();
-            return;
-        }
         adminPanel.classList.add('active');
         document.body.classList.add('admin-mode', 'panel-active');
-
-        try { renderHeaderTabsManager(); } catch (e) { console.warn(e); }
-        try { syncDropdownWithRealTabs(); } catch (e) { console.warn(e); }
-        try { loadScreenBgSettings(); } catch (e) { console.warn(e); }
-        try { renderCarouselAdmin(); } catch (e) { console.warn(e); }
+        renderHeaderTabsManager();
+        syncDropdownWithRealTabs();
+        loadScreenBgSettings();
+        renderCarouselAdmin();
     } else {
         adminPanel.classList.remove('active');
         document.body.classList.remove('admin-mode', 'panel-active');
@@ -169,46 +82,28 @@ function toggleAdminMode(forceState) {
 
 function initLogoUnlockTrigger() {
     const logoTrigger = document.getElementById('logo-trigger');
-    if (logoTrigger) {
-        logoTrigger.addEventListener('click', (e) => {
-            if (document.body.classList.contains('admin-mode')) {
-                e.preventDefault();
-                e.stopPropagation();
-                return;
-            }
+    if (!logoTrigger) return;
 
-            clickCount++;
-            clearTimeout(clickTimer);
-
-            if (clickCount === 5) {
-                clickCount = 0;
-                if (isAuthorizedAdmin()) {
-                    toggleAdminMode(true);
-                } else {
-                    openAuthModal();
-                }
-            } else {
-                clickTimer = setTimeout(() => {
-                    if (clickCount < 5 && typeof showHomePage === 'function') {
-                        showHomePage();
-                    }
-                    clickCount = 0;
-                }, 2000);
-            }
-        });
-    }
-
-    document.addEventListener('keydown', (e) => {
-        const isShortcut = (e.ctrlKey || e.altKey) && e.shiftKey && e.key.toLowerCase() === 'o';
-        if (!isShortcut) return;
-        e.preventDefault();
-
+    logoTrigger.addEventListener('click', (e) => {
         if (document.body.classList.contains('admin-mode')) {
-            toggleAdminMode(false);
-        } else if (isAuthorizedAdmin()) {
+            e.preventDefault();
+            e.stopPropagation();
+            return;
+        }
+
+        clickCount++;
+        clearTimeout(clickTimer);
+
+        if (clickCount === 5) {
             toggleAdminMode(true);
+            clickCount = 0;
         } else {
-            openAuthModal();
+            clickTimer = setTimeout(() => {
+                if (clickCount < 5 && typeof showHomePage === 'function') {
+                    showHomePage();
+                }
+                clickCount = 0;
+            }, 2000);
         }
     });
 }
@@ -234,11 +129,11 @@ function renderCatalogGrid(categoryFilter) {
         let variantsHtml = (p.variants || []).map(v => `<span class="badge-item">${v}</span>`).join('');
         let regPriceHtml = p.regularPrice ? `<span class="regular-price">${p.regularPrice}</span>` : '';
         let mpBtnHtml = p.mpLink ? `<a href="${p.mpLink}" target="_blank" class="btn-mp">💳 Pagar</a>` : '';
-
+        
         window.activeImageIndices = window.activeImageIndices || {};
         if (window.activeImageIndices[p.id] === undefined) window.activeImageIndices[p.id] = 0;
         let currentImgIdx = window.activeImageIndices[p.id];
-
+        
         let hasMedia = p.media && p.media.length > 0;
         let imgSrc = hasMedia ? p.media[currentImgIdx] : '';
         let totalImgs = hasMedia ? p.media.length : 0;
@@ -248,8 +143,8 @@ function renderCatalogGrid(categoryFilter) {
             <button class="card-arrow card-arrow-right" onclick="changeCardImage('${p.id}', 1, ${totalImgs}, event)">❯</button>
         ` : '';
 
-        let mediaContent = imgSrc ?
-            `<img id="img-prod-${p.id}" src="${imgSrc}" alt="${p.title}" style="width:100%; height:100%; object-fit:contain;">${arrowsHtml}` :
+        let mediaContent = imgSrc ? 
+            `<img id="img-prod-${p.id}" src="${imgSrc}" alt="${p.title}" style="width:100%; height:100%; object-fit:contain;">${arrowsHtml}` : 
             `<div style="color:#a1a1aa; font-weight:800; font-size:12px; height:100%; display:flex; align-items:center; justify-content:center;">PHENOM</div>`;
 
         card.innerHTML = `
@@ -489,7 +384,6 @@ function toggleLogoFormat(type) {
 let currentUploadedFiles = [];
 
 function openCreateProductModal() {
-    if (!isAuthorizedAdmin()) { openAuthModal(); return; }
     document.getElementById('dark-modal-title-text').innerText = "Cargar Nuevo Producto";
     document.getElementById('dark-prod-id').value = '';
     document.getElementById('dark-title').value = '';
@@ -503,7 +397,6 @@ function openCreateProductModal() {
 }
 
 function editDarkProduct(id) {
-    if (!isAuthorizedAdmin()) { openAuthModal(); return; }
     const p = productsData.find(item => item.id === id);
     if (!p) return;
 
@@ -606,7 +499,6 @@ function saveDarkProduct() {
 }
 
 function deleteProductById(id) {
-    if (!isAuthorizedAdmin()) { openAuthModal(); return; }
     if (confirm("¿Eliminar este producto?")) {
         productsData = productsData.filter(p => p.id !== id);
         featuredProducts = featuredProducts.filter(fid => fid !== id);
@@ -694,7 +586,6 @@ let currentHeroColNum = null;
 let tempHeroImgBase64 = null;
 
 function openHeroModal(colNum) {
-    if (!isAuthorizedAdmin()) { openAuthModal(); return; }
     currentHeroColNum = colNum;
     document.getElementById('hero-modal-title').innerText = "EDITAR HERO " + colNum;
     document.getElementById('edit-hero-file').value = '';
@@ -727,7 +618,6 @@ function applyHeroChanges() {
 // Info & Footer Modals
 let currentInfoColNum = null;
 function openInfoModal(colNum) {
-    if (!isAuthorizedAdmin()) { openAuthModal(); return; }
     currentInfoColNum = colNum;
     document.getElementById('info-modal-title').innerText = "EDITAR INFO " + colNum;
     document.getElementById('info-mod-title').value = document.getElementById('text-info-title-' + colNum).innerText;
@@ -745,7 +635,6 @@ function applyInfoChanges() {
 }
 
 function openNewsModal() {
-    if (!isAuthorizedAdmin()) { openAuthModal(); return; }
     document.getElementById('news-mod-title').value = document.getElementById('text-news-title').innerText;
     document.getElementById('edit-news-modal').classList.add('active');
 }
@@ -758,7 +647,6 @@ function applyNewsChanges() {
 
 let currentFooterCol = null;
 function openFooterModal(colNum) {
-    if (!isAuthorizedAdmin()) { openAuthModal(); return; }
     currentFooterCol = colNum;
     document.getElementById('footer-modal-title').innerText = "EDITAR FOOTER " + colNum;
     const clone = document.getElementById('footer-col-' + colNum).cloneNode(true);
@@ -788,12 +676,6 @@ function submitNewsletter(e) {
 
 // --- PERSISTENCIA NUBE (FIREBASE) + LOCALSTORAGE ---
 async function saveAllSettings() {
-    if (!isAuthorizedAdmin()) {
-        alert("Debés iniciar sesión con tu cuenta de Google autorizada para guardar cambios.");
-        openAuthModal();
-        return;
-    }
-
     const settings = {
         fubBar: document.getElementById('edit-fub-bar')?.value || '',
         tbBgColor: document.getElementById('tb-bg-color')?.value || '#000000',
@@ -856,7 +738,7 @@ async function saveAllSettings() {
         triggerSaveToast();
     } catch (err) {
         console.error("Error al guardar en Firebase:", err);
-        alert("¡Error al sincronizar con la nube! Verificá permisos de Firestore.");
+        alert("¡Error al sincronizar con la nube!");
     }
 }
 
@@ -937,7 +819,6 @@ function applySavedDataToDOM(data) {
 
 window.onload = async () => {
     initLogoUnlockTrigger();
-    updateAuthModalUI();
 
     const editHeroFile = document.getElementById('edit-hero-file');
     if (editHeroFile) {
