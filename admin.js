@@ -34,7 +34,7 @@ let logoTextFormat = { bold: false, italic: false, underline: false };
 function isAuthorizedAdmin() {
     const user = window.currentFirebaseUser;
     if (!user || !user.email) return false;
-    const allowed = (window.ADMIN_EMAIL || 'itmasi85@gmail.com').toLowerCase();
+    const allowed = (window.ADMIN_EMAIL || 'itomasi85@gmail.com').toLowerCase();
     return user.email.toLowerCase() === allowed;
 }
 

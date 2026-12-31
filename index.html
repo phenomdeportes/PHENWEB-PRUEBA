@@ -27,6 +27,20 @@
             cursor: pointer; width: 100%; margin-bottom: 8px;
         }
         .btn-add-cart:hover { background: #222; }
+        /* --- MODAL OVERLAY (NECESARIO PARA QUE SE VEA EL LOGIN) --- */
+        .simple-modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 15000;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .simple-modal-overlay.active {
+            display: flex;
+        }
         /* Modal Login Google */
         .auth-modal-box {
             background: #111827; color: #fff; border: 1px solid #334155;
@@ -76,7 +90,7 @@
       const auth = getAuth(app);
       const googleProvider = new GoogleAuthProvider();
       window.firebaseAuth = auth;
-      window.ADMIN_EMAIL = "itmasi85@gmail.com";
+      window.ADMIN_EMAIL = "itomasi85@gmail.com";
 
       window.loginWithGoogleAdmin = async function () {
         const result = await signInWithPopup(auth, googleProvider);
