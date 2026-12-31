@@ -89,7 +89,7 @@ window.handleGoogleAdminSignIn = async function () {
         toggleAdminMode(true);
     } catch (err) {
         console.error('Error login Google:', err);
-        alert('No se pudo iniciar sesión con Google.');
+        alert(`No se pudo iniciar sesión con Google (${err?.code || 'sin código'}).`);
     }
 };
 
@@ -156,10 +156,11 @@ function toggleAdminMode(forceState) {
         }
         adminPanel.classList.add('active');
         document.body.classList.add('admin-mode', 'panel-active');
-        renderHeaderTabsManager();
-        syncDropdownWithRealTabs();
-        loadScreenBgSettings();
-        renderCarouselAdmin();
+
+        try { renderHeaderTabsManager(); } catch (e) { console.warn(e); }
+        try { syncDropdownWithRealTabs(); } catch (e) { console.warn(e); }
+        try { loadScreenBgSettings(); } catch (e) { console.warn(e); }
+        try { renderCarouselAdmin(); } catch (e) { console.warn(e); }
     } else {
         adminPanel.classList.remove('active');
         document.body.classList.remove('admin-mode', 'panel-active');

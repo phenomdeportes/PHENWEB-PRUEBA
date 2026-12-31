@@ -58,6 +58,26 @@
             background: transparent; color: #fca5a5; font-weight: 700; cursor: pointer;
             margin-top: 10px;
         }
+        /* --- VISIBILIDAD FORZADA PANEL CONTROL OMEGA --- */
+        #admin-panel {
+            display: none;
+            background: #0f172a !important;
+            color: #f8fafc !important;
+            opacity: 1 !important;
+            visibility: visible !important;
+        }
+        #admin-panel.active {
+            display: block !important;
+            position: fixed !important;
+            top: 0 !important;
+            right: 0 !important;
+            width: 360px !important;
+            max-width: 92vw !important;
+            height: 100vh !important;
+            z-index: 30000 !important;
+            overflow-y: auto !important;
+            box-shadow: -8px 0 28px rgba(0, 0, 0, 0.45) !important;
+        }
     </style>
     <!-- SDK de Firebase (Firestore + Auth) -->
     <script type="module">
@@ -83,7 +103,8 @@
 
       const app = initializeApp(firebaseConfig);
       window.db = getFirestore(app);
-      window.firebaseDocRef = doc(window.db, "tienda", "configuracion_global");
+      // Cambiá a "configuracion_global" cuando quieras compartir con producción
+      window.firebaseDocRef = doc(window.db, "tienda", "configuracion_prueba");
       window.setDoc = setDoc;
       window.getDoc = getDoc;
 
