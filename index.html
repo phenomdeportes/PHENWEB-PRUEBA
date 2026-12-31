@@ -12,7 +12,26 @@
         html, body {
             opacity: 1 !important;
             visibility: visible !important;
+            background: #ffffff;
         }
+        /* Garantizar visibilidad base de la tienda cuando NO está activo panel-active */
+        body:not(.panel-active) #top-bar-wrapper,
+        body:not(.panel-active) #main-header,
+        body:not(.panel-active) #view-home.active-view,
+        body:not(.panel-active) .newsletter-bar,
+        body:not(.panel-active) .footer,
+        body:not(.panel-active) .wp-float {
+            display: block;
+            opacity: 1 !important;
+            visibility: visible !important;
+        }
+        body:not(.panel-active) #main-header {
+            display: flex !important;
+        }
+        body:not(.panel-active) .footer {
+            display: grid !important;
+        }
+
         /* --- CORRECCIÓN IMAGEN PRODUCTO (SIN BORDES NEGROS) --- */
         .product-card .card-img-wrapper {
             background: #f8f9fa; height: 220px; border-radius: 6px;
@@ -361,10 +380,16 @@
         }
     </style>
     <script>
+        window.addEventListener("error", function (ev) {
+            console.error("Error detectado en Phenom:", ev.message, ev.filename, ev.lineno);
+            document.body.classList.remove("admin-mode", "panel-active");
+        });
         window.addEventListener("DOMContentLoaded", function () {
             document.body.classList.remove("admin-mode", "panel-active");
             const panel = document.getElementById("admin-panel");
             if (panel) panel.classList.remove("active");
+            const home = document.getElementById("view-home");
+            if (home) home.classList.add("active-view");
         });
     </script>
     <!-- SDK de Firebase (Firestore + Auth) -->
@@ -427,4 +452,215 @@
 
     <!-- HEADER / MENÚ DE NAVEGACIÓN -->
     <header class="header" id="main-header">
-        <div class="
+        <div class="logo-container">
+            <img src="logo.png" alt="Logo Phenom" id="logo-trigger">
+            <span id="logo-adj-text-val"></span>
+        </div>
+
+        <nav class="nav-links" id="main-nav-links">
+            <a>PROTECTORES</a>
+            <a>ACCESORIOS</a>
+            <a>INDUMENTARIA</a>
+            <a>RECUPERACIÓN - FRIO/CALOR</a>
+            <a class="highlight">SALE</a>
+        </nav>
+
+        <div class="header-controls">
+            <input type="text" class="search-box" placeholder="Buscar..." oninput="filterCatalogSearch(this.value)">
+            <span class="icon" id="admin-auth-icon" title="Acceso Admin / Mi Cuenta" onclick="openAuthModal()">👤</span>
+            <span class="icon" title="Favoritos">♡</span>
+
+            <div class="cart-icon-wrapper" onclick="toggleCartDrawer(true)" title="Ver Carrito de Compras">
+                <span class="icon">🛒</span>
+                <span id="cart-badge-count" class="cart-badge" style="display:none;">0</span>
+            </div>
+
+            <div class="hamburger" onclick="toggleMobileMenu()">☰</div>
+        </div>
+    </header>
+
+    <!-- ==================== VISTA 1: INICIO (HOME) ==================== -->
+    <div id="view-home" class="page-view active-view">
+        <section class="hero-grid">
+            <div class="hero-col" id="hero-col-1" style="background-color: #111;">
+                <button class="edit-hero-btn" onclick="openHeroModal(1)">✎</button>
+                <div class="hero-content">
+                    <h1 class="hero-title" id="text-col1-title">PHENOM ELITE</h1>
+                    <h2 class="hero-subtitle" id="text-col1-sub">MÁXIMA PROTECCIÓN</h2>
+                    <a onclick="navigateToCategory('PROTECTORES')" class="btn-comprar">COMPRAR AHORA →</a>
+                </div>
+            </div>
+            <div class="hero-col" id="hero-col-2" style="background-color: #111;">
+                <button class="edit-hero-btn" onclick="openHeroModal(2)">✎</button>
+                <div class="hero-content">
+                    <h1 class="hero-title" id="text-col2-title">THE ORIGINAL</h1>
+                    <h2 class="hero-subtitle" id="text-col2-sub"></h2>
+                    <a onclick="navigateToCategory('Todos')" class="btn-comprar" style="display:none;">COMPRAR AHORA →</a>
+                </div>
+            </div>
+            <div class="hero-col" id="hero-col-3" style="background-color: #111;">
+                <button class="edit-hero-btn" onclick="openHeroModal(3)">✎</button>
+                <div class="hero-content">
+                    <h1 class="hero-title" id="text-col3-title">SPARRING PRO</h1>
+                    <h2 class="hero-subtitle" id="text-col3-sub">ONZAS PRECISAS</h2>
+                    <a onclick="navigateToCategory('PROTECTORES')" class="btn-comprar" style="display:none;">COMPRAR AHORA →</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- CARRUSEL DESTACADOS -->
+        <section class="carousel-section">
+            <div class="carousel-header">
+                <div class="carousel-actions">
+                    <a onclick="navigateToCategory('Todos')" class="view-all">VER TODO</a>
+                    <button class="arrow-btn" onclick="scrollCarousel(-1)">❮</button>
+                    <button class="arrow-btn" onclick="scrollCarousel(1)">❯</button>
+                </div>
+            </div>
+            <div class="carousel-track" id="carousel-track-container"></div>
+        </section>
+
+        <!-- SECCIÓN INFO INSTITUCIONAL -->
+        <section class="info-section">
+            <div class="info-column" id="info-col-1">
+                <button class="edit-info-btn" onclick="openInfoModal(1)">✎</button>
+                <h2 id="text-info-title-1">HISTORIA, COMBATE Y EQUIPAMIENTO PHENOM</h2>
+                <p id="text-info-desc-1">El deporte nos mantiene alerta. Nos une y nos forja. A través del boxeo y los deportes de combate podemos cambiar vidas, inspirándote a subir al ring y superar tu mejor marca personal. Ofrecemos artículos deportivos con las últimas tecnologías para absorber el impacto y mejorar tu rendimiento en cada round.</p>
+            </div>
+            <div class="info-column" id="info-col-2">
+                <button class="edit-info-btn" onclick="openInfoModal(2)">✎</button>
+                <h2 id="text-info-title-2">TU TIENDA DE DEPORTES DE COMBATE PARA CUALQUIER DESAFÍO</h2>
+                <p id="text-info-desc-2">Phenom diseña equipamiento para atletas de todo tipo. Creadores que disfrutan desafiar las convenciones y romper las normas del combate. Confeccionamos los guantes y protectores que visten a los campeones en preparación para su próxima pelea.</p>
+            </div>
+        </section>
+    </div>
+
+    <!-- ==================== VISTA 2: CATÁLOGO DE PRODUCTOS ==================== -->
+    <div id="view-catalog" class="page-view">
+        <div class="catalog-container" id="catalog-main-bg">
+            <div class="catalog-header">
+                <div>
+                    <h1 class="catalog-title" id="catalog-category-title">EQUIPAMIENTO DE PROTECCIÓN</h1>
+                    <div class="catalog-subtitle" id="catalog-category-subtitle">Guantes, cabezales y tibiales de alto rendimiento</div>
+                </div>
+                <button class="btn-add-product-top" id="btn-dynamic-add-prod" onclick="openCreateProductModal()">+ Agregar Producto</button>
+            </div>
+            <div class="catalog-grid" id="catalog-grid-container"></div>
+        </div>
+    </div>
+
+    <!-- BARRA NEWSLETTER -->
+    <section class="newsletter-bar">
+        <button class="edit-news-btn" onclick="openNewsModal()">✎</button>
+        <h2 id="text-news-title">SUSCRÍBETE AL NEWSLETTER</h2>
+        <button class="btn-register" id="text-news-btn" onclick="openNewsletterForm()">REGÍSTRATE GRATIS →</button>
+    </section>
+
+    <!-- FOOTER PRINCIPAL -->
+    <footer class="footer">
+        <div class="footer-col" id="footer-col-1">
+            <button class="edit-footer-btn" onclick="openFooterModal(1)">✎</button>
+            <h3>PRODUCTOS</h3>
+            <a onclick="navigateToCategory('PROTECTORES')">Guantes de Boxeo</a>
+            <a onclick="navigateToCategory('PROTECTORES')">Tibiales y Cabezales</a>
+            <a onclick="navigateToCategory('ACCESORIOS')">Vendas y Bucales</a>
+            <a onclick="navigateToCategory('RECUPERACIÓN - FRIO/CALOR')">Tinas de Recuperación</a>
+        </div>
+        <div class="footer-col" id="footer-col-2">
+            <button class="edit-footer-btn" onclick="openFooterModal(2)">✎</button>
+            <h3>DEPORTES</h3>
+            <a onclick="navigateToCategory('Boxeo')">Boxeo</a>
+            <a onclick="navigateToCategory('Kickboxing')">Kickboxing</a>
+            <a onclick="navigateToCategory('Muay Thai')">Muay Thai</a>
+            <a onclick="navigateToCategory('Fitness')">Fitness</a>
+        </div>
+        <div class="footer-col" id="footer-col-3">
+            <button class="edit-footer-btn" onclick="openFooterModal(3)">✎</button>
+            <h3>ASISTENCIA</h3>
+            <a href="#">Contacto</a>
+            <a href="#">Preguntas Frecuentes</a>
+            <a href="#">Cambios y Devoluciones</a>
+        </div>
+        <div class="footer-col" id="footer-col-4">
+            <button class="edit-footer-btn" onclick="openFooterModal(4)">✎</button>
+            <h3>INFORMACIÓN</h3>
+            <a href="#">Trabaja con Nosotros</a>
+            <a href="#">Puntos de Retiro</a>
+        </div>
+        <div class="footer-col">
+            <span class="ssl-badge" style="font-size:11px; font-weight:bold; color:#16a34a; border:1px solid #16a34a; padding:4px 8px; border-radius:4px; display:inline-flex; align-items:center; gap:4px;">🔒 SITIO SEGURO</span>
+        </div>
+    </footer>
+
+    <!-- BOTÓN FLOTANTE WHATSAPP -->
+    <a href="https://wa.me/59893418239" class="wp-float" target="_blank" title="Contactar por WhatsApp">✆</a>
+
+    <!-- MODAL LOGIN GOOGLE ADMIN -->
+    <div class="simple-modal-overlay" id="admin-auth-modal" onclick="closeAuthModal()">
+        <div class="auth-modal-box" onclick="event.stopPropagation()">
+            <button class="simple-modal-close" onclick="closeAuthModal()" style="color:#fff;">✕</button>
+            <h3 style="margin-bottom:8px;">Control Omega — Acceso</h3>
+            <p id="auth-status-text" style="font-size:13px; color:#cbd5e1;">Sesión cerrada</p>
+            <button type="button" class="btn-google-login" id="btn-google-signin" onclick="handleGoogleAdminSignIn()">
+                Continuar con Google
+            </button>
+            <button type="button" class="btn-google-logout" id="btn-google-signout" style="display:none;" onclick="handleGoogleAdminSignOut()">
+                Cerrar sesión
+            </button>
+        </div>
+    </div>
+
+    <!-- VENTANITA CHICA DE SELECCIÓN ANTES DEL CARRITO -->
+    <div class="simple-modal-overlay" id="quick-view-modal" onclick="closeQuickViewModal()">
+        <div class="quick-view-box" onclick="event.stopPropagation()">
+            <button class="qv-close" onclick="closeQuickViewModal()">✕</button>
+            <div>
+                <div class="qv-media-box">
+                    <img id="qv-main-img" src="" alt="Producto">
+                </div>
+                <div class="qv-thumbs" id="qv-thumbs"></div>
+            </div>
+            <div>
+                <h3 class="qv-title" id="qv-title">Producto</h3>
+                <div class="qv-prices">
+                    <span class="qv-reg-price" id="qv-reg-price"></span>
+                    <span class="qv-price" id="qv-price"></span>
+                </div>
+
+                <div id="qv-variants-wrap">
+                    <span class="qv-label">Talle / Onzas</span>
+                    <div class="qv-variants" id="qv-variants"></div>
+                </div>
+
+                <span class="qv-label">Cantidad</span>
+                <div class="qv-qty-row">
+                    <button type="button" class="qv-qty-btn" onclick="changeQuickViewQty(-1)">-</button>
+                    <span class="qv-qty-val" id="qv-qty">1</span>
+                    <button type="button" class="qv-qty-btn" onclick="changeQuickViewQty(1)">+</button>
+                </div>
+
+                <div class="qv-actions">
+                    <button type="button" class="qv-btn-add" onclick="confirmQuickViewToCart()">Agregar al carrito</button>
+                    <button type="button" class="qv-btn-zoom" onclick="openZoomFromQuickView()">Zoom</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PANEL LATERAL DEL CARRITO -->
+    <div id="cart-drawer-overlay" onclick="toggleCartDrawer(false)"></div>
+    <div id="cart-drawer">
+        <div class="cart-header">
+            <div class="cart-header-title"><span>🛒 Tu Carrito</span></div>
+            <button class="cart-close-btn" onclick="toggleCartDrawer(false)" title="Cerrar Carrito">✕</button>
+        </div>
+        <div class="cart-body" id="cart-drawer-body"></div>
+        <div class="cart-footer" id="cart-drawer-footer"></div>
+    </div>
+
+    <!-- MODAL SELECCIONAR VARIANTE -->
+    <div class="simple-modal-overlay" id="variant-modal-overlay">
+        <div class="variant-modal-content">
+            <button class="simple-modal-close" onclick="closeVariantModal()">✕</button>
+            <div class="simple-modal-title">Seleccionar Variante</div>
+            <p id="variant-modal-
